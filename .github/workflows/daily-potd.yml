@@ -1,0 +1,47 @@
+name: Daily LeetCode POTD
+
+on:
+  schedule:
+    # 13:00 UTC = 6:30 PM IST (30 min after the laptop automation at 6:00 PM IST).
+    # If the laptop run already pushed today's solution, this run skips.
+    - cron: "0 13 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: potd
+  cancel-in-progress: false
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Configure git
+        run: |
+          git config user.name "dashmeet2023"
+          git config user.email "dashmeet2023@users.noreply.github.com"
+
+      - name: Solve POTD, submit, push
+        env:
+          SOLUTIONS_REPO_DIR: ${{ github.workspace }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+          LEETCODE_CSRF: ${{ secrets.LEETCODE_CSRF }}
+          GEMINI_MODEL: gemini-helium
+          LANG_SLUG: python3
+          MAX_ATTEMPTS: "3"
+          GIT_PUSH: "1"
+          PYTHONUNBUFFERED: "1"
+        run: python main.py
