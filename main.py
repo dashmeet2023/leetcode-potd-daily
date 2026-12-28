@@ -54,6 +54,13 @@ def main() -> int:
     sol_dir.mkdir(exist_ok=True)
     name = f"{p['date']}-{p['questionFrontendId'].zfill(4)}-{p['titleSlug']}.{EXT.get(lang, 'txt')}"
     if (sol_dir / name).exists():
+        if env_flag("TEST_SUBMIT", "0"):
+            print(f"TEST_SUBMIT=1: re-submitting existing solutions/{name} to verify cloud submit...")
+            code = (sol_dir / name).read_text(encoding="utf-8")
+            verdict = lc.submit(p["titleSlug"], p["questionId"], lang, code)
+            status = verdict.get("status_msg")
+            print(f"Cloud test submit verdict: {status}")
+            return 0 if status == "Accepted" else 1
         print(f"Already solved and saved today (solutions/{name}); nothing to do.")
         return 0
 

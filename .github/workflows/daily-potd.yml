@@ -5,7 +5,12 @@ on:
     # 13:00 UTC = 6:30 PM IST (30 min after the laptop automation at 6:00 PM IST).
     # If the laptop run already pushed today's solution, this run skips.
     - cron: "0 13 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_submit:
+        description: "Re-submit today's saved solution to test LeetCode submission from GitHub Actions"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,5 +48,6 @@ jobs:
           LANG_SLUG: python3
           MAX_ATTEMPTS: "3"
           GIT_PUSH: "1"
+          TEST_SUBMIT: ${{ inputs.test_submit && '1' || '0' }}
           PYTHONUNBUFFERED: "1"
         run: python main.py
