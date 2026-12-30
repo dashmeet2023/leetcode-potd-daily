@@ -2,9 +2,9 @@ name: Daily LeetCode POTD
 
 on:
   schedule:
-    # 13:00 UTC = 6:30 PM IST (30 min after the laptop automation at 6:00 PM IST).
+    # 17:00 UTC = 10:30 PM IST (30 min after the laptop automation at 10:00 PM IST).
     # If the laptop run already pushed today's solution, this run skips.
-    - cron: "0 13 * * *"
+    - cron: "0 17 * * *"
   workflow_dispatch:
     inputs:
       test_submit:
